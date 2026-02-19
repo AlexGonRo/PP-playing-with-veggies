@@ -49,46 +49,24 @@ class BaseEvaluator:
         """Load the trained model. Must be implemented by subclasses."""
         raise NotImplementedError("Subclasses must implement _load_model()")
 
-    def predict(self, image_path, top_k=3):
-        """Predict the class of a single image."""
-        transform = transforms.Compose([
-            transforms.Resize((224, 224)),
-            transforms.ToTensor(),
-            transforms.Normalize(mean=[0.485, 0.456, 0.406],
-                               std=[0.229, 0.224, 0.225])
-        ])
+    def run_full_evaluation(self, batch_size=32, save_dir='results'):
+        """Run complete evaluation and generate all visualizations."""
+        results = self._evaluate(batch_size=batch_size)
 
-        image = Image.open(image_path).convert('RGB')
-        input_tensor = transform(image).unsqueeze(0).to(self.device)
+        self._print_results(results)
 
-        with torch.no_grad():
-            outputs = self.model(input_tensor)
-            probabilities = torch.softmax(outputs, dim=1)
+        self._plot_confusion_matrix(results, save_path=f'{save_dir}/confusion_matrix.png')
+        self._plot_per_class_accuracy(results, save_path=f'{save_dir}/per_class_accuracy.png')
+        self._show_sample_predictions(results, save_path=f'{save_dir}/sample_predictions.png')
 
-        probs, indices = torch.topk(probabilities, top_k, dim=1)
-        probs = probs.squeeze().cpu().numpy()
-        indices = indices.squeeze().cpu().numpy()
+        print("\n" + "=" * 70)
+        print("Evaluation complete!")
+        print(f"All results saved to: {save_dir}/")
+        print("=" * 70)
 
-        top_predictions = [
-            {'class': self.class_names[idx], 'confidence': float(prob)}
-            for idx, prob in zip(indices, probs)
-        ]
+        return results
 
-        predicted_class = top_predictions[0]['class']
-        confidence = top_predictions[0]['confidence']
-
-        print(f"\nPrediction for: {image_path}")
-        print(f"  Predicted class: {predicted_class} ({confidence*100:.2f}%)")
-        for i, pred in enumerate(top_predictions):
-            print(f"  Top {i+1}: {pred['class']} ({pred['confidence']*100:.2f}%)")
-
-        return {
-            'predicted_class': predicted_class,
-            'confidence': confidence,
-            'top_predictions': top_predictions
-        }
-
-    def evaluate(self, batch_size=32):
+    def _evaluate(self, batch_size=32):
         """Evaluate model on test dataset."""
         test_loader = DataLoader(self.test_dataset, batch_size=batch_size,
                                 shuffle=False, num_workers=0)
@@ -123,7 +101,7 @@ class BaseEvaluator:
             'confusion_matrix': conf_matrix
         }
 
-    def print_results(self, results):
+    def _print_results(self, results):
         """Print evaluation results."""
         print("\n" + "=" * 70)
         print("EVALUATION RESULTS")
@@ -135,7 +113,7 @@ class BaseEvaluator:
                                       target_names=self.class_names)
         print(report)
 
-    def plot_confusion_matrix(self, results, save_path='results/confusion_matrix.png'):
+    def _plot_confusion_matrix(self, results, save_path='results/confusion_matrix.png'):
         """Plot and save confusion matrix."""
         os.makedirs(os.path.dirname(save_path), exist_ok=True)
 
@@ -153,7 +131,7 @@ class BaseEvaluator:
         print(f"\nConfusion matrix saved to: {save_path}")
         plt.close()
 
-    def plot_per_class_accuracy(self, results, save_path='results/per_class_accuracy.png'):
+    def _plot_per_class_accuracy(self, results, save_path='results/per_class_accuracy.png'):
         """Plot accuracy for each class."""
         os.makedirs(os.path.dirname(save_path), exist_ok=True)
 
@@ -185,7 +163,7 @@ class BaseEvaluator:
         print(f"Per-class accuracy plot saved to: {save_path}")
         plt.close()
 
-    def show_sample_predictions(self, results, num_samples=15, save_path='results/sample_predictions.png'):
+    def _show_sample_predictions(self, results, num_samples=15, save_path='results/sample_predictions.png'):
         """Show sample predictions with images."""
         os.makedirs(os.path.dirname(save_path), exist_ok=True)
 
@@ -231,20 +209,3 @@ class BaseEvaluator:
         plt.savefig(save_path, dpi=300, bbox_inches='tight')
         print(f"Sample predictions saved to: {save_path}")
         plt.close()
-
-    def run_full_evaluation(self, batch_size=32, save_dir='results'):
-        """Run complete evaluation and generate all visualizations."""
-        results = self.evaluate(batch_size=batch_size)
-
-        self.print_results(results)
-
-        self.plot_confusion_matrix(results, save_path=f'{save_dir}/confusion_matrix.png')
-        self.plot_per_class_accuracy(results, save_path=f'{save_dir}/per_class_accuracy.png')
-        self.show_sample_predictions(results, save_path=f'{save_dir}/sample_predictions.png')
-
-        print("\n" + "=" * 70)
-        print("Evaluation complete!")
-        print(f"All results saved to: {save_dir}/")
-        print("=" * 70)
-
-        return results

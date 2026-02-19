@@ -1,7 +1,7 @@
 import torch
 
 from src.utils import load_config, find_best_model
-from src.training.evaluate_utils import BaseEvaluator
+from src.training.BaseEvaluator import BaseEvaluator
 from src.training.train_efficientNet import create_efficientnet
 
 
