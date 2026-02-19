@@ -212,3 +212,4 @@ resources/
 models/
 results/
 .vscode/
+config.properties

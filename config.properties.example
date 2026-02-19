@@ -1,0 +1,7 @@
+TELEGRAM_BOT_TOKEN=your-token-here
+VEGGIE_MODEL_DIR=models/VeggieCNN
+VEGGIE_MODEL_NAME=veggieCNN.pth
+VEGGIE_MODEL_RESULTS_DIR=results/VeggieCNN
+EFFICIENTNET_MODEL_DIR=models/Efficientnet
+EFFICIENTNET_MODEL_NAME=finetuned_efficientnet.pth
+EFFICIENTNET_MODEL_RESULTS_DIR=results/Efficientnet
