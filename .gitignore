@@ -213,3 +213,5 @@ models/
 results/
 .vscode/
 config.properties
+CLAUDE.md
+.claude/

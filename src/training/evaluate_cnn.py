@@ -2,8 +2,7 @@ import torch
 
 from src.utils import load_config, find_best_model
 from src.training.BaseEvaluator import BaseEvaluator
-from src.custom_nn.veggie_cnn import VeggieCNN
-
+from src.custom_nn.VeggieCNN import VeggieCNN
 
 class ModelEvaluator(BaseEvaluator):
     """Evaluator for custom VeggieCNN models."""

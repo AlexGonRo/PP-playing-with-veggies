@@ -1,27 +1,14 @@
-import torch.nn as nn
-from torchvision import models
-from torchvision.models import EfficientNet_B0_Weights
-
 from src.utils import load_config
 from src.training.BaseTrainer import BaseTrainer
+from src.custom_nn.CustomEfficientNet import CustomEfficientNet
+
 
 class EfficientNetTrainer(BaseTrainer):
     def _create_model(self, num_classes):
-        model = models.efficientnet_b0(weights=EfficientNet_B0_Weights.IMAGENET1K_V1)
-
-        # Freeze all feature extraction layers
-        for param in model.features.parameters():
-            param.requires_grad = False
-        # Replace classifier head (original: Dropout → Linear(1280, 1000))
-        model.classifier = nn.Sequential(
-            nn.Dropout(p=0.2),
-            nn.Linear(1280, num_classes)
-        )
-
-        return model
+        return CustomEfficientNet(num_classes)
 
     def _get_trainable_params(self, model):
-        return model.classifier.parameters()
+        return model.model.classifier.parameters()
 
 
 def main():

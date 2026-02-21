@@ -1,9 +1,8 @@
 import torch
 
+from src.custom_nn import CustomEfficientNet
 from src.utils import load_config, find_best_model
 from src.training.BaseEvaluator import BaseEvaluator
-from src.training.train_efficientNet import create_efficientnet
-
 
 class FinetuneEvaluator(BaseEvaluator):
     """Evaluator for fine-tuned EfficientNet-B0 models."""
@@ -11,7 +10,7 @@ class FinetuneEvaluator(BaseEvaluator):
     def _load_model(self):
         """Load the fine-tuned EfficientNet-B0 model."""
         
-        model = create_efficientnet(self.num_classes).to(self.device)
+        model = CustomEfficientNet(num_classes=self.num_classes).to(self.device)
         model.load_state_dict(torch.load(self.model_path, map_location=self.device))
         model.eval()
         print("Fine-tuned EfficientNet-B0 model loaded successfully!")

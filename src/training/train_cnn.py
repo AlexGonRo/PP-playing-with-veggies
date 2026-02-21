@@ -1,13 +1,13 @@
 import torch
 
-from src.custom_nn.veggie_cnn import VeggieCNN
+from src.custom_nn.VeggieCNN import VeggieCNN
 from src.utils import load_config
 from src.training.BaseTrainer import BaseTrainer
 
 
 class VeggieTrainer(BaseTrainer):
     def _create_model(self, num_classes):
-        return VeggieCNN(num_classes=num_classes)
+        return VeggieCNN(num_classes)
 
 
 def main():

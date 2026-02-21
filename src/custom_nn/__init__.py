@@ -1,0 +1,2 @@
+from src.custom_nn.CustomEfficientNet import CustomEfficientNet
+from src.custom_nn.VeggieCNN import VeggieCNN
