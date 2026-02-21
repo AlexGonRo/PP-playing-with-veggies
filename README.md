@@ -1,120 +1,82 @@
 # PP-playing-with-veggies
 
-Vegetable Classification using Custom CNN with PyTorch
+Vegetable image classifier using PyTorch with two model architectures and a Telegram bot for inference.
 
 ## Dataset
 
-The dataset contains 18,000 images across 15 vegetable categories:
-- Bean, Bitter_Gourd, Bottle_Gourd, Brinjal, Broccoli
-- Cabbage, Capsicum, Carrot, Cauliflower, Cucumber
-- Papaya, Potato, Pumpkin, Radish, Tomato
+Uses the [Vegetable Image Dataset](https://www.kaggle.com/datasets/misrakahmed/vegetable-image-dataset/data) from Kaggle. It contains 18,000 images across 15 vegetable categories.
 
-## Setup
+> M. I. Ahmed, S. M. Mamun, and A. U. Z. Asif, "DCNN-Based Vegetable Image Classification Using Transfer Learning: A Comparative Study," *2021 5th International Conference on Computer, Communication and Signal Processing (ICCCSP)*, 2021, pp. 235-243, doi: [10.1109/ICCCSP52374.2021.9465499](https://doi.org/10.1109/ICCCSP52374.2021.9465499)
 
-1. Install dependencies:
-```bash
-pip install -r requirements.txt
-```
-
-2. Ensure your data is organized as:
+Images are organized in ImageFolder format:
 ```
 resources/
-  └── train/
+  ├── train/
+  │   ├── Bean/
+  │   ├── Bitter_Gourd/
+  │   └── ... (other categories)
+  └── test/
       ├── Bean/
       ├── Bitter_Gourd/
-      ├── Bottle_Gourd/
       └── ... (other categories)
 ```
 
-## Training
+## Setup
 
-Run the training script:
+1. Create a virtual environment and install dependencies:
 ```bash
-python src/train_cnn.py
+python -m venv .venv
+.venv/Scripts/activate
+pip install -r requirements.txt  # Check your Cuda version before installing
 ```
 
-### Features
-- **10-Fold Cross Validation**: Robust evaluation with 80/20 train/val split per fold
-- **Custom CNN Architecture**: 4 convolutional blocks with batch normalization and dropout
-- **Data Augmentation**: Random flips, rotations, and color jittering
-- **Automatic Model Saving**: Best model from each fold saved to `models/`
-- **Visualization**: Training curves plotted and saved to `results/`
+2. Copy `config.properties.example` to `config.properties` and specify your working environment. At the very least, you´ll need to add your `TELEGRAM_BOT_TOKEN`.
 
-### Configuration
+## Training
 
-Edit these variables in `src/train_cnn.py` to customize training:
-- `BATCH_SIZE`: Default 32
-- `NUM_EPOCHS`: Default 20
-- `LEARNING_RATE`: Default 0.001
-- `NUM_FOLDS`: Default 10
+All scripts must be run with `python -m` from the project root:
 
-## Output
+```bash
+python -m src.training.train_cnn           # Train VeggieCNN (custom CNN architecture)
+python -m src.training.train_efficientNet  # Fine-tune EfficientNet-B0
+```
+
+### Output
 
 After training:
-- Models saved in `models/best_model_fold{1-10}.pth`
-- Training plots saved in `results/accuracy_plots.png`
-- Console output shows accuracy and loss for each epoch and fold
+- Best model saved to the path configured in `config.properties`.
+- Training accuracy plots saved to the configured results directory.
+- Console output shows accuracy and loss for each epoch and fold.
 
 ## Evaluation
 
-Evaluate your trained model on the test dataset:
+Evaluate trained models on the test dataset:
 
 ```bash
-python src/evaluate_model.py
+python -m src.training.evaluate_cnn           # Evaluate VeggieCNN
+python -m src.training.evaluate_efficientNet  # Evaluate EfficientNet-B0
 ```
 
-### Evaluation Features
+Generates:
+- Confusion matrix heatmap
+- Per-class accuracy bar chart
+- Sample predictions grid with correct/incorrect highlights
+- Classification report with precision, recall, and F1-score
 
-The `src.evaluate_model.ModelEvaluator` class provides:
-- **Accuracy Metrics**: Overall accuracy and per-class performance
-- **Confusion Matrix**: Visual heatmap showing prediction patterns
-- **Per-Class Accuracy**: Bar chart highlighting strong/weak classes
-- **Sample Predictions**: Visual grid showing correct/incorrect predictions
-- **Classification Report**: Precision, recall, and F1-score for each class
+## Telegram Bot
 
-### Evaluation Output
-
-After evaluation:
-- `results/confusion_matrix.png` - Confusion matrix heatmap
-- `results/per_class_accuracy.png` - Bar chart of per-class accuracy
-- `results/sample_predictions.png` - Sample predictions with images
-- Console output with detailed classification report
-
-### Using the Evaluator in Code
-
-```python
-from src.evaluate_model import ModelEvaluator
-
-# Create evaluator
-evaluator = ModelEvaluator(
-    model_path='models/best_model_fold1.pth',
-    test_data_dir='resources/test'
-)
-
-# Run evaluation
-results = evaluator.run_full_evaluation(batch_size=32)
-
-# Access results
-print(f"Test Accuracy: {results['accuracy']*100:.2f}%")
-```
-
-## Single Image Prediction
-
-Classify individual images using the `src/predict.py` script:
+A Telegram bot for live image classification:
 
 ```bash
-# Uses the first available model automatically
-python src/predict.py <image_path>
-
-# Specify a model explicitly
-python src/predict.py <image_path> <model_path>
+python -m src.telegram_bot
 ```
 
-### Examples
+Requires `TELEGRAM_BOT_TOKEN` in `config.properties`.
 
-```bash
-python src/predict.py resources/test/Tomato/0001.jpg
-python src/predict.py resources/test/Tomato/0001.jpg models/best_model_fold1.pth
-```
+### Commands
+- `/start` — Welcome message with available models
+- `/cnn` — Switch to VeggieCNN
+- `/efficientnet` — Switch to EfficientNet-B0
+- `/model` — Show current active model
 
-The script outputs the predicted class with confidence and the top 3 predictions.
+Send a photo to get top-5 predictions with confidence scores.
